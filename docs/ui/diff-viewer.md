@@ -131,12 +131,16 @@ keystroke. Cmd+F8 and Shift+Cmd+F8 go to the next and previous changes
   changes, and `Stats` counts the lines added and deleted.
 - `LineSelection` lets the numbers of lines be clicked, and dragged or
   Shift-clicked, to select lines, which `OnLineSelection` reports and
-  `SelectedLines` and `SetSelectedLines` read and set, as a link to lines
-  of a review does. A drag selects from the line pressed to the one under
-  the pointer, on the side it started on, and scrolls the view while it is
-  held above or below it. `OnLineSelection` reports each change as the
-  drag goes; `DraggingLines` reports the drag, so that an app staging the
-  lines, say, acts once it is released.
+  `SelectedRanges` and `SetSelectedRanges` read and set (`SelectedLines`
+  and `SetSelectedLines` one range of them), as a link to lines of a
+  review does. A drag selects from the line pressed to the one under the
+  pointer, and scrolls the view while it is held above or below it; in a
+  unified view it goes over the lines as they show, a change's deleted
+  lines and its added ones. Shift extends the selection from the line it
+  started at, and Cmd (Ctrl off macOS) adds a line or takes it away.
+  `OnLineSelection` reports each change as the drag goes; `DraggingLines`
+  reports the drag, so that an app staging the lines, say, acts once it is
+  released.
 - `OnGutterButton` shows a + on the gutter of the line under the pointer,
   as to comment on it, and is called with the line when it is clicked.
 - `Annotations` leave room under lines for what `RenderAnnotation` builds

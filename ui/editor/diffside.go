@@ -89,8 +89,7 @@ func (s *diffSide) lineStyle(line int) lineLook {
 // (LineSelection) when the line of side is, or else st: a line of a
 // side's text, or a deleted line of a unified view.
 func (s *diffSide) selectedLook(ed *editor, side DiffSide, line int, st lineLook) lineLook {
-	d := s.d
-	if !d.hasSel || d.selected.Side != side || line < d.selected.Start || line > d.selected.End {
+	if !s.d.LineSelected(side, line) {
 		return st
 	}
 	m := ed.theme.Modified
@@ -332,13 +331,10 @@ func (s *diffSide) blockInput(ed *editor, b *block, ev ui.InputEvent, r ui.Rect)
 	return false
 }
 
-// pressLine selects the line whose number is pressed, or extends the
-// selection to it with Shift, and has the drag that follows select the
-// lines it goes over (dragLine).
+// pressLine takes a press on the number of a line (selectLine), and has
+// the drag that follows select the lines it goes over (dragLine).
 func (s *diffSide) pressLine(ed *editor, side DiffSide, line int, mods ui.Modifiers) {
-	d := s.d
-	d.selectLine(side, line, mods&ui.Shift != 0)
-	if d.hasSel {
+	if s.d.selectLine(side, line, mods) {
 		ed.startDrag(func(_ float32, cy float64) { s.dragLine(ed, cy) })
 	}
 }
