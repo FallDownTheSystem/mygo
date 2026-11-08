@@ -120,7 +120,7 @@ func Editor(c *ui.Context, doc *Document, options ...EditorOptions) ui.Element {
 	e := build(c, doc, options, true)
 	e.Radius(t.Radius).Background(t.Surface).Border(editorBorder, t.Border).MinHeight(t.Space(30))
 	if e.Focused() {
-		e.Border(editorBorder, t.Accent)
+		e.Border(editorBorder, t.LineAccentColor())
 	}
 	return e
 }
