@@ -256,6 +256,9 @@ type AppOptions struct {
 	// the active one. The core shows the windows without the focus
 	// everywhere.
 	Background bool
+	// BrowserArguments are further arguments of WebView2's browser.
+	// Only meaningful on Windows.
+	BrowserArguments string
 }
 
 // AppHandler receives application level events from the backend.
