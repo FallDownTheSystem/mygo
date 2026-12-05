@@ -1849,6 +1849,11 @@ func (w *window) SetAutoHideMenu(v bool) {
 }
 
 func (w *window) StartDrag() {
+	// The system's move takes the mouse: the press ends (keepCapture).
+	if s := w.surface; s != nil {
+		s.lettingGo = true
+		defer func() { s.lettingGo = false }()
+	}
 	procReleaseCapture.Call()
 	procSendMessageW.Call(w.hwnd, wmNCLButtonDown, htCaption, 0)
 }

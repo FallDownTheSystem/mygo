@@ -146,6 +146,9 @@ type surface struct {
 	// finger (cancelPress): the mouse button's release that follows is
 	// its, and goes nowhere.
 	canceledUp bool
+	// lettingGo tells that the window itself releases the mouse with a
+	// button held, as StartDrag does, which keepCapture leaves be.
+	lettingGo bool
 	// ateUp is the mouse button release of an activation press
 	// WM_MOUSEACTIVATE ate (MA_ACTIVATEANDEAT), which goes nowhere.
 	ateUp uint32
@@ -777,6 +780,36 @@ func (s *surface) takeKeyboard() {
 	procSetFocus.Call(s.hwnd)
 }
 
+// keepCapture takes the mouse back, keeping the press, when an embedded
+// web view's process let it go, or took it, while a button is still held
+// over the surface, and reports whether it did. The press that gives the
+// surface the keyboard (takeKeyboard) shares the input queue with the
+// page's windows, which, losing the keyboard, may release the capture: a
+// right-click would then end with no release, its context menu lost, as
+// would a click's. A window of this thread, a menu's loop (trackPopup),
+// the window's own move (StartDrag), or another window, as a dialog that
+// took the foreground, still ends the press.
+func (s *surface) keepCapture(owner uintptr) bool {
+	const gaRoot = 2
+	if s.lettingGo || s.w.b.popups > 0 || !buttonsHeld() {
+		return false
+	}
+	root, _, _ := procGetAncestor.Call(s.hwnd, gaRoot)
+	if fg, _, _ := procGetForegroundWindow.Call(); fg != root {
+		return false
+	}
+	if owner != 0 {
+		if t, _, _ := procGetWindowThreadProcessId.Call(owner, 0); uint32(t) == currentThreadID() {
+			return false
+		}
+		if r, _, _ := procGetAncestor.Call(owner, gaRoot); r != root {
+			return false
+		}
+	}
+	procSetCapture.Call(s.hwnd)
+	return true
+}
+
 // eatActivationRelease remembers the release of an activation press
 // WM_MOUSEACTIVATE ate (MA_ACTIVATEANDEAT), so the release that follows
 // does not reach the content or an embedded web view as half a click.
@@ -969,6 +1002,9 @@ func (s *surface) message(hwnd uintptr, m uint32, wp, lp uintptr) (uintptr, bool
 		// the drag's end ends the press. The capture is gone already:
 		// releasing it would take another window's.
 		if s.buttons != 0 && lp != hwnd && s.dragSource == nil {
+			if s.keepCapture(lp) {
+				return 0, true
+			}
 			s.cancelPress()
 		}
 		s.buttons = 0

@@ -123,6 +123,7 @@ var (
 	procSetForegroundWindow           = user32.NewProc("SetForegroundWindow")
 	procAllowSetForegroundWindow      = user32.NewProc("AllowSetForegroundWindow")
 	procGetForegroundWindow           = user32.NewProc("GetForegroundWindow")
+	procGetAncestor                   = user32.NewProc("GetAncestor")
 	procNotifyWinEvent                = user32.NewProc("NotifyWinEvent")
 	procSetFocus                      = user32.NewProc("SetFocus")
 	procGetFocus                      = user32.NewProc("GetFocus")
